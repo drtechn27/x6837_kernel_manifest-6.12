@@ -3,11 +3,11 @@
     <remote name="aosp" fetch="https://android.googlesource.com/" />
     <remote name="github-x6837" fetch="https://github.com/" />
 
-    <!-- X6837 (MT6789) Linux 6.12 GKI + OOT Modules + Prebuilt Output (lineage-24.0) -->
-    <project path="common" name="drtechn27/android_kernel_common-6.12" remote="github-x6837" revision="lineage-24.0" clone-depth="1" />
-    <project path="kernel_device_modules-6.12" name="drtechn27/android_kernel_devices_modules-6.12" remote="github-x6837" revision="lineage-24.0" clone-depth="1" />
-    <project path="vendor_mediatek_kernel_modules-6.12" name="drtechn27/android_vendor_mediatek_kernel_modules-6.12" remote="github-x6837" revision="lineage-24.0" clone-depth="1" />
-    <project path="device_infinix_X6837-kernel-6.12" name="drtechn27/device_infinix_X6837-kernel-6.12" remote="github-x6837" revision="lineage-24.0" />
+    <!-- X6837 (MT6789) Linux 6.12 GKI + OOT Modules + Prebuilt Output (staging) -->
+    <project path="common" name="drtechn27/android_kernel_common-6.12" remote="github-x6837" revision="staging" clone-depth="1" />
+    <project path="kernel_device_modules-6.12" name="drtechn27/android_kernel_devices_modules-6.12" remote="github-x6837" revision="staging" clone-depth="1" />
+    <project path="vendor_mediatek_kernel_modules-6.12" name="drtechn27/android_vendor_mediatek_kernel_modules-6.12" remote="github-x6837" revision="staging" clone-depth="1" />
+    <project path="device_infinix_X6837-kernel-6.12" name="drtechn27/device_infinix_X6837-kernel-6.12" remote="github-x6837" revision="staging" />
 
     <!-- Verified AOSP common-android16-6.12 Toolchains & Tools (main-kernel-2025) -->
     <project path="prebuilts/clang/host/linux-x86" name="platform/prebuilts/clang/host/linux-x86" remote="aosp" revision="main-kernel-2025" clone-depth="1" />
