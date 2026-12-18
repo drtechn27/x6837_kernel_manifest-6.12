@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<manifest>
+    <remote name="aosp" fetch="https://android.googlesource.com/" />
+    <remote name="github-x6837" fetch="https://github.com/" />
+
+    <!-- X6837 (MT6789) Linux 6.12 GKI + OOT Modules + Prebuilt Output (lineage-24.0) -->
+    <project path="common" name="drtechn27/android_kernel_common-6.12" remote="github-x6837" revision="lineage-24.0" clone-depth="1" />
+    <project path="kernel_device_modules-6.12" name="drtechn27/android_kernel_devices_modules-6.12" remote="github-x6837" revision="lineage-24.0" clone-depth="1" />
+    <project path="vendor_mediatek_kernel_modules-6.12" name="drtechn27/android_vendor_mediatek_kernel_modules-6.12" remote="github-x6837" revision="lineage-24.0" clone-depth="1" />
+    <project path="device_infinix_X6837-kernel-6.12" name="drtechn27/device_infinix_X6837-kernel-6.12" remote="github-x6837" revision="lineage-24.0" />
+
+    <!-- Verified AOSP common-android16-6.12 Toolchains & Tools (main-kernel-2025) -->
+    <project path="prebuilts/clang/host/linux-x86" name="platform/prebuilts/clang/host/linux-x86" remote="aosp" revision="main-kernel-2025" clone-depth="1" />
+    <project path="prebuilts/rust" name="platform/prebuilts/rust" remote="aosp" revision="main-kernel-2025" clone-depth="1" />
+    <project path="prebuilts/build-tools" name="platform/prebuilts/build-tools" remote="aosp" revision="main-kernel-2025" clone-depth="1" />
+    <project path="prebuilts/kernel-build-tools" name="kernel/prebuilts/build-tools" remote="aosp" revision="main-kernel-2025" clone-depth="1" />
+    <project path="tools/mkbootimg" name="platform/system/tools/mkbootimg" remote="aosp" revision="main-kernel-2025" clone-depth="1" />
+    <project path="external/dtc" name="platform/external/dtc" remote="aosp" revision="main-kernel-2025" clone-depth="1" />
+    <project path="external/libufdt" name="platform/system/libufdt" remote="aosp" revision="main-kernel-2025" clone-depth="1" />
+</manifest>
