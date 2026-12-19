@@ -12,6 +12,7 @@
     <!-- Verified AOSP common-android16-6.12 Toolchains & Tools (main-kernel-2025) -->
     <project path="prebuilts/clang/host/linux-x86" name="platform/prebuilts/clang/host/linux-x86" remote="aosp" revision="main-kernel-2025" clone-depth="1" />
     <project path="prebuilts/rust" name="platform/prebuilts/rust" remote="aosp" revision="main-kernel-2025" clone-depth="1" />
+    <project path="prebuilts/clang-tools" name="platform/prebuilts/clang-tools" remote="aosp" revision="main-kernel-2025" clone-depth="1" />
     <project path="prebuilts/build-tools" name="platform/prebuilts/build-tools" remote="aosp" revision="main-kernel-2025" clone-depth="1" />
     <project path="prebuilts/kernel-build-tools" name="kernel/prebuilts/build-tools" remote="aosp" revision="main-kernel-2025" clone-depth="1" />
     <project path="tools/mkbootimg" name="platform/system/tools/mkbootimg" remote="aosp" revision="main-kernel-2025" clone-depth="1" />

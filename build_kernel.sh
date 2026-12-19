@@ -34,6 +34,7 @@ echo "==> Pinned ACK toolchain: clang-${CLANG_VERSION}, rustc ${RUSTC_VERSION}"
 
 CLANG_BIN="$WS/prebuilts/clang/host/linux-x86/clang-${CLANG_VERSION}/bin"
 RUST_BIN="$WS/prebuilts/rust/linux-x86/${RUSTC_VERSION}/bin"
+CLANG_TOOLS_BIN="$WS/prebuilts/clang-tools/linux-x86/bin"
 BUILD_TOOLS_BIN="$WS/prebuilts/build-tools/linux-x86/bin"
 KBUILD_TOOLS_BIN="$WS/prebuilts/kernel-build-tools/linux-x86/bin"
 LIBCLANG_PATH="$(dirname "$CLANG_BIN")/lib"
@@ -46,7 +47,9 @@ for p in "$CLANG_BIN/clang" "$RUST_BIN/rustc"; do
     fi
 done
 
-export PATH="$CLANG_BIN:$RUST_BIN:$KBUILD_TOOLS_BIN:$BUILD_TOOLS_BIN:$PATH"
+export PATH="$CLANG_BIN:$RUST_BIN:$CLANG_TOOLS_BIN:$KBUILD_TOOLS_BIN:$BUILD_TOOLS_BIN:$PATH"
+export LD_LIBRARY_PATH="$LIBCLANG_PATH:$WS/prebuilts/clang-tools/linux-x86/lib64:$WS/prebuilts/kernel-build-tools/linux-x86/lib64${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export KCFLAGS="-D__ANDROID_COMMON_KERNEL__"
 export LIBCLANG_PATH
 export ARCH=arm64
 export SUBARCH=arm64
