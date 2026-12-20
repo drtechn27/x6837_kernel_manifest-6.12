@@ -89,10 +89,17 @@ fi
 cpp -nostdinc -undef -D__DTS__ -x assembler-with-cpp \
     -I"$DM_DIR/include" -I"$COMMON_DIR/include" -I"$DTS_DIR" \
     "$DTS_DIR/mt6789-x6837_h897.dts" -o "$OUT_DIR/mt6789-x6837_h897.dts.pp"
-"$DTC_BIN" -@ -I dts -O dtb -o "$DTB_OUT/mt6789-x6837_h897.dtb" "$OUT_DIR/mt6789-x6837_h897.dts.pp"
+MKDTBOIMG="$WS/external/libufdt/utils/src/mkdtboimg.py"
+"$DTC_BIN" -@ -I dts -O dtb -o "$DTB_OUT/mt6789-x6837_h897.raw.dtb" "$OUT_DIR/mt6789-x6837_h897.dts.pp"
+if [[ -f "$MKDTBOIMG" ]]; then
+    # MediaTek MT6789 LK (dtbo.c) expects dt_table_header (0xd7b7ab1e) wrapping vendor_boot dtb
+    python3 "$MKDTBOIMG" create "$DTB_OUT/mt6789-x6837_h897.dtb" "$DTB_OUT/mt6789-x6837_h897.raw.dtb"
+else
+    echo "ERROR: mkdtboimg.py not found at $MKDTBOIMG (required to wrap vendor_boot DTB with 0xd7b7ab1e header)." >&2
+    exit 1
+fi
 
 OVL_DTS="$DTS_DIR/mt6789-x6837_h897-overlay.dts"
-MKDTBOIMG="$WS/external/libufdt/utils/src/mkdtboimg.py"
 if "$DTC_BIN" -@ -I dts -O dtb -o "$OUT_DIR/mt6789-x6837_h897-overlay.dtbo" "$OVL_DTS" 2>"$OUT_DIR/dtbo_dtc.log"; then
     if [[ -f "$MKDTBOIMG" ]]; then
         python3 "$MKDTBOIMG" create "$OUT_DIR/dtbo.img" "$OUT_DIR/mt6789-x6837_h897-overlay.dtbo"
@@ -146,5 +153,63 @@ copy_from_load() {
 copy_from_load "$OUT_KERNEL_REPO/ramdisk/modules.load" "$OUT_KERNEL_REPO/ramdisk"
 copy_from_load "$OUT_KERNEL_REPO/ramdisk/modules.load.recovery" "$OUT_KERNEL_REPO/ramdisk"
 copy_from_load "$OUT_KERNEL_REPO/vendor_dlkm/modules.load" "$OUT_KERNEL_REPO/vendor_dlkm"
+
+echo "==> Verifying DT table headers (0xd7b7ab1e) & module hard deps..."
+python3 - "$OUT_KERNEL_REPO" <<'PYEOF'
+import os, struct, subprocess, sys
+stage = sys.argv[1]
+ok = True
+for rel in ["dtb/mt6789-x6837_h897.dtb", "dtbo.img"]:
+    p = os.path.join(stage, rel)
+    if not os.path.exists(p):
+        continue
+    with open(p, "rb") as f:
+        hdr = struct.unpack(">8I", f.read(32))
+        ent = struct.unpack(">8I", f.read(32))
+        f.seek(ent[1])
+        inner = f.read(4)
+    if hdr[0] != 0xd7b7ab1e or inner != b"\xd0\x0d\xfe\xed":
+        print(f"ERROR: {rel} bad DT table header: magic=0x{hdr[0]:x} inner={inner.hex()}", file=sys.stderr)
+        ok = False
+    else:
+        print(f"OK: {rel} magic=0xd7b7ab1e total={hdr[1]} entry0={ent[0]}@{ent[1]} inner=d00dfeed")
+
+def load_set(path):
+    return [l.strip() for l in open(path) if l.strip() and not l.strip().startswith("#")]
+
+def avail_kos(dirs):
+    s = set()
+    for d in dirs:
+        for fn in os.listdir(d):
+            if fn.endswith(".ko"):
+                s.add(fn[:-3])
+    return s
+
+ram_dir = os.path.join(stage, "ramdisk")
+vdl_dir = os.path.join(stage, "vendor_dlkm")
+for label, mods, mdir, avail in [
+    ("ramdisk/modules.load", load_set(os.path.join(ram_dir, "modules.load")), ram_dir, avail_kos([ram_dir])),
+    ("ramdisk/modules.load.recovery", load_set(os.path.join(ram_dir, "modules.load.recovery")), ram_dir, avail_kos([ram_dir])),
+    ("vendor_dlkm/modules.load", load_set(os.path.join(vdl_dir, "modules.load")), vdl_dir, avail_kos([ram_dir, vdl_dir])),
+]:
+    miss = []
+    for m in mods:
+        p = os.path.join(mdir, m)
+        if not os.path.exists(p):
+            miss.append(f"{m} (FILE MISSING)")
+            continue
+        out = subprocess.check_output(["modinfo", p], text=True, stderr=subprocess.DEVNULL)
+        for line in out.splitlines():
+            if line.startswith("depends:"):
+                for dep in [x.strip() for x in line.split(":", 1)[1].split(",") if x.strip()]:
+                    if dep not in avail:
+                        miss.append(f"{m} -> {dep}.ko")
+    if miss:
+        print(f"ERROR: {label} unsatisfied deps: {miss}", file=sys.stderr)
+        ok = False
+    else:
+        print(f"OK: {label} ({len(mods)} modules, 0 missing deps)")
+sys.exit(0 if ok else 1)
+PYEOF
 
 echo "==> Done! Review any WARN lines above, then use $OUT_KERNEL_REPO for LineageOS 24.0."
